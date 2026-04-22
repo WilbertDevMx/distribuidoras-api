@@ -11,6 +11,8 @@ class Presolicitud extends Model
 {
     use SoftDeletes;
 
+    protected $table = 'presolicitudes';
+
     protected $fillable = [
         'coordinador_id', 'verificador_id', 'sucursal_id',
         'datos_personales', 'datos_familiares', 'domicilio',

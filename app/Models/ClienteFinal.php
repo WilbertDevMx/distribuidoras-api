@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ClienteFinal extends Model
 {
     use SoftDeletes;
-
+    protected $table = 'clientes_finales';
     protected $fillable = [
         'distribuidora_id', 'nombre', 'curp', 'domicilio',
         'banco', 'cuenta_bancaria', 'clabe',
