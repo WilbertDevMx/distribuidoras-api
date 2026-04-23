@@ -58,4 +58,8 @@ class Presolicitud extends Model
     {
         return $query->where('estatus', 'verificada');
     }
+    public function evidencias(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(Evidencia::class, 'evidenciable');
+    }
 }

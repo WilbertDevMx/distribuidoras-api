@@ -13,14 +13,44 @@ use Illuminate\Support\Facades\Hash;
 class DistribuidoraController extends Controller
 {
     public function index(Request $request): JsonResponse
-    {
-        $distribuidoras = Distribuidora::with('user', 'sucursal', 'coordinador')
-            ->when($request->estatus, fn($q) => $q->where('estatus', $request->estatus))
-            ->orderByDesc('created_at')
-            ->get();
+{
+    $distribuidoras = Distribuidora::with('user', 'sucursal', 'coordinador')
+        ->when($request->estatus, fn($q) => $q->where('estatus', $request->estatus))
+        ->orderByDesc('created_at')
+        ->get()
+        ->map(fn($d) => [
+            'id'                => $d->id,
+            'user_id'           => $d->user_id,
+            'sucursal_id'       => $d->sucursal_id,
+            'coordinador_id'    => $d->coordinador_id,
+            'categoria'         => $d->categoria,
+            'limite_credito'    => $d->limite_credito,
+            'credito_disponible'=> $d->credito_disponible,
+            'saldo_pendiente'   => $d->creditos()
+                                    ->where('estatus', 'activo')
+                                    ->sum('saldo_pendiente'),
+            'puntos_acumulados' => $d->puntos_acumulados,
+            'estatus'           => $d->estatus,
+            'referencia_pago'   => $d->referencia_pago,
+            'tiene_tolerancia'  => $d->tiene_tolerancia,
+            'user'              => $d->user ? [
+                'id'      => $d->user->id,
+                'name'    => $d->user->name,
+                'email'   => $d->user->email,
+                'telefono'=> $d->user->telefono,
+            ] : null,
+            'sucursal'          => $d->sucursal ? [
+                'id'     => $d->sucursal->id,
+                'nombre' => $d->sucursal->nombre,
+            ] : null,
+            'coordinador'       => $d->coordinador ? [
+                'id'   => $d->coordinador->id,
+                'name' => $d->coordinador->name,
+            ] : null,
+        ]);
 
-        return response()->json($distribuidoras);
-    }
+    return response()->json($distribuidoras);
+}
 
     public function aprobar(Request $request, int $id): JsonResponse
     {
@@ -124,5 +154,35 @@ class DistribuidoraController extends Controller
         ]);
 
         return response()->json($distribuidora);
+    }
+    public function baja(Request $request, int $id): JsonResponse
+    {
+        $distribuidora = Distribuidora::findOrFail($id);
+
+        $data = $request->validate([
+            'motivo' => 'required|string',
+        ]);
+
+        $distribuidora->update([
+            'estatus' => 'baja',
+        ]);
+
+        return response()->json(['message' => 'Distribuidora dada de baja correctamente.']);
+    }
+
+    public function reasignarCoordinador(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'coordinador_origen_id'  => 'required|exists:users,id',
+            'coordinador_destino_id' => 'required|exists:users,id|different:coordinador_origen_id',
+        ]);
+
+        $cantidad = Distribuidora::where('coordinador_id', $data['coordinador_origen_id'])
+            ->update(['coordinador_id' => $data['coordinador_destino_id']]);
+
+        return response()->json([
+            'message'   => "Se reasignaron {$cantidad} distribuidoras correctamente.",
+            'cantidad'  => $cantidad,
+        ]);
     }
 }

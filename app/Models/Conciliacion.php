@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Conciliacion extends Model
 {
+    protected $table = 'conciliaciones';
     protected $fillable = [
         'cajera_id', 'archivo_banco', 'fecha_proceso',
         'total_registros', 'correctos', 'faltantes', 'diferencias',

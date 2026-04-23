@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Credito extends Model
 {
@@ -64,5 +65,9 @@ class Credito extends Model
     public function estaLiquidado(): bool
     {
         return $this->saldo_pendiente <= 0;
+    }
+    public function pagos(): HasMany
+    {
+        return $this->hasMany(Pago::class);
     }
 }

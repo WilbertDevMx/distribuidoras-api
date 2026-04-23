@@ -12,8 +12,9 @@ class Pago extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'distribuidora_id', 'relacion_id', 'cajera_id',
-        'monto', 'referencia', 'fecha_pago', 'tipo', 'estatus',
+    'distribuidora_id', 'relacion_id', 'credito_id', 'cajera_id',
+    'monto', 'referencia', 'fecha_pago', 'tipo', 'estatus',
+    'requiere_autorizacion', 'autorizado_por',
     ];
 
     protected $casts = [
